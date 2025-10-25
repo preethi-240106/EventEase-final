@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Event UI — Single File Demo</title>
+<style>
+  :root{
+    --bg:#0f1724; --card:#0b1220; --accent:#06b6d4; --muted:#94a3b8; --glass: rgba(255,255,255,0.03);
+  }
+  html,body{height:100%; margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+  body{background:linear-gradient(180deg,#071029 0%, #0f1724 60%); color:#e6eef6; padding:28px; box-sizing:border-box;}
+  .wrap{max-width:1100px; margin:0 auto; display:grid; gap:20px;}
+  header{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .logo{display:flex; align-items:center; gap:10px;}
+  .logo .badge{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#7c3aed);display:flex;align-items:center;justify-content:center;font-weight:700;box-shadow:0 6px 18px rgba(2,6,23,0.6);}
+  .nav{display:flex; gap:12px; align-items:center;}
+  .nav a{color:var(--muted); text-decoration:none; font-size:14px;}
+  .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px; border-radius:12px; box-shadow:0 6px 20px rgba(2,6,23,0.6); border:1px solid rgba(255,255,255,0.03);}
+  .home-hero{display:flex; gap:20px; align-items:center;}
+  .hero-left{flex:1;}
+  h1{margin:0 0 8px 0; font-size:28px; letter-spacing:-0.5px;}
+  p.lead{color:var(--muted); margin:0 0 12px 0;}
+  .cta{display:inline-flex; gap:8px; align-items:center; padding:10px 14px; border-radius:10px; background:linear-gradient(90deg,var(--accent),#7c3aed); color:#042; font-weight:600; cursor:pointer; border:none;}
+  .hero-visual{width:380px; height:220px; border-radius:12px; background:linear-gradient(135deg,#072033 0%, #072b2f 100%); display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden;}
+  .event-card{width:320px; padding:14px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:10px;}
+  .event-card h3{margin:0 0 6px 0;}
+  .chips{display:flex; gap:6px; flex-wrap:wrap;}
+  .chip{background:var(--glass); padding:6px 8px; border-radius:999px; color:var(--muted); font-size:13px;}
+  /* Event details */
+  #event-details{display:grid; grid-template-columns: 1fr 340px; gap:18px; align-items:start;}
+  .poster{width:100%; height:360px; border-radius:12px; background:linear-gradient(135deg,#7c3aed 0%, #06b6d4 100%); display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:700; color:#041823;}
+  .detail-info h2{margin:0;}
+  .meta{color:var(--muted); margin-top:8px;}
+  .detail-actions{margin-top:14px; display:flex; gap:10px;}
+  /* Seat selection */
+  .seat-area{display:flex; gap:18px; align-items:flex-start;}
+  .screen{height:28px; background:linear-gradient(90deg,#ffffff20,#ffffff10); border-radius:6px; padding:6px 12px; text-align:center; color:#dbeafe; font-weight:600; margin-bottom:12px;}
+  .seats{display:grid; grid-template-columns: repeat(12, 1fr); gap:8px; max-width:720px;}
+  .seat{aspect-ratio:1/1; border-radius:6px; display:flex; align-items:center; justify-content:center; cursor:pointer; user-select:none; font-size:12px;}
+  .seat.available{background:linear-gradient(180deg,#062b3a,#053544); border:1px solid rgba(255,255,255,0.04);}
+  .seat.selected{background:linear-gradient(90deg,#06b6d4,#7c3aed); color:#022; box-shadow:0 8px 18px rgba(8,14,27,0.6); transform:translateY(-4px);}
+  .seat.booked{background:linear-gradient(180deg,#333445,#2b2f3a); color:#8b8f9a; cursor:not-allowed; opacity:0.9;}
+  .legend{display:flex; gap:8px; margin-top:8px; align-items:center;}
+  .legend span{display:inline-flex; gap:8px; align-items:center; color:var(--muted);}
+  .legend .box{width:18px;height:18px;border-radius:4px;display:inline-block;}
+  /* Payment */
+  .payment{display:flex; gap:12px; align-items:flex-start;}
+  .card.payment-card{flex:1;}
+  .form-row{display:flex; gap:8px; margin-bottom:8px;}
+  input, select{background:transparent; border:1px solid rgba(255,255,255,0.06); padding:10px; border-radius:8px; color:var(--muted); flex:1;}
+  button.primary{padding:10px 14px; border-radius:10px; border:none; background:linear-gradient(90deg,var(--accent),#7c3aed); color:#042; font-weight:700; cursor:pointer;}
+  /* Confirmation */
+  .confirm{display:flex; gap:18px; align-items:center;}
+  .conf-badge{width:84px;height:84px;border-radius:14px;background:linear-gradient(135deg,#10b981,#06b6d4);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#062;box-shadow:0 6px 20px rgba(3,7,12,0.6);}
+  /* Admin */
+  .admin-grid{display:grid; grid-template-columns: 1fr 1fr; gap:12px;}
+  .stat{padding:12px; border-radius:10px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));}
+  .bar{height:10px;border-radius:8px;background:linear-gradient(90deg,var(--accent),#7c3aed); margin-top:8px;}
+  footer{margin-top:18px; color:var(--muted); text-align:center;}
+  /* responsive */
+  @media (max-width:900px){
+    #event-details{grid-template-columns:1fr;}
+    .seat-area{flex-direction:column;}
+    .seats{grid-template-columns: repeat(8, 1fr); max-width:100%;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="badge">EV</div>
+      <div>
+        <div style="font-weight:700">Evently</div>
+        <div style="font-size:12px;color:var(--muted)">Live experiences</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#home">Home</a>
+      <a href="#details">Event</a>
+      <a href="#seats">Seats</a>
+      <a href="#payment">Payment</a>
+      <a href="#confirm">Confirm</a>
+      <a href="#admin">Admin</a>
+    </nav>
+  </header>
+
+  <!-- HOME -->
+  <section id="home" class="card home-hero">
+    <div class="hero-left">
+      <h1>Find amazing events near you</h1>
+      <p class="lead">Browse concerts, plays, sports and more — immersive graphics show availability and let you pick the best seats.</p>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button class="cta" onclick="document.getElementById('details').scrollIntoView({behavior:'smooth'})">Browse events →</button>
+        <div style="color:var(--muted); font-size:13px; padding:8px 10px; border-radius:8px; background:var(--glass)">Safe checkout • 256‑bit</div>
+      </div>
+      <div style="margin-top:12px;" class="chips">
+        <div class="chip">Concerts</div><div class="chip">Sports</div><div class="chip">Theatre</div><div class="chip">Comedy</div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="event-card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-size:13px; color:var(--muted)">Live — Tonight</div>
+            <h3>Neon Waves — Summer Tour</h3>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:700; font-size:20px">₹1,200</div>
+            <div style="font-size:12px; color:var(--muted)">from</div>
+          </div>
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px; align-items:center;">
+          <div style="width:72px; height:72px; border-radius:8px; background:#041a1d; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px;">NW</div>
+          <div style="flex:1; color:var(--muted);">City Arena — 7:30pm</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EVENT DETAILS -->
+  <section id="details" class="card" style="margin-top:6px;">
+    <div id="event-details">
+      <div class="detail-info">
+        <div class="poster">NEON WAVES</div>
+        <h2>Neon Waves — Live at City Arena</h2>
+        <div class="meta">Saturday, Nov 15 • City Arena • Doors 19:00</div>
+        <p style="color:var(--muted)">An energetic synth-pop group bringing a immersive light show. Family friendly. Duration ~2h.</p>
+        <div class="detail-actions">
+          <button class="cta" onclick="location.hash='seats'">Select seats</button>
+          <button class="cta" style="background:transparent; border:1px solid rgba(255,255,255,0.05); color:var(--muted)">Share</button>
+        </div>
+      </div>
+      <aside>
+        <div class="card">
+          <h4 style="margin:0 0 8px 0;">Tickets start at</h4>
+          <div style="font-weight:800; font-size:20px">₹1,200</div>
+          <div style="margin-top:8px; color:var(--muted)">Limited seats available.</div>
+          <div style="margin-top:12px;" class="chips">
+            <div class="chip">General</div><div class="chip">VIP</div><div class="chip">Balcony</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- SEAT SELECTION (main graphic focus) -->
+  <section id="seats" class="card">
+    <h3 style="margin-top:0;">Select your seats</h3>
+    <div class="seat-area">
+      <div style="flex:1;">
+        <div class="screen">STAGE</div>
+        <div id="seats-grid" class="seats" aria-label="Seat selection grid"></div>
+        <div class="legend">
+          <span><span class="box" style="background:linear-gradient(180deg,#062b3a,#053544)"></span> Available</span>
+          <span><span class="box" style="background:linear-gradient(90deg,#06b6d4,#7c3aed)"></span> Selected</span>
+          <span><span class="box" style="background:linear-gradient(180deg,#333445,#2b2f3a)"></span> Booked</span>
+        </div>
+      </div>
+      <aside style="width:320px;">
+        <div class="card">
+          <h4>Summary</h4>
+          <div style="display:flex; justify-content:space-between; margin-top:8px;">
+            <div>Selected seats</div><div id="selected-count">0</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:8px;">
+            <div>Price per seat</div><div id="price-per">₹1,200</div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:8px; font-weight:700;">
+            <div>Total</div><div id="total-price">₹0</div>
+          </div>
+          <div style="margin-top:12px;">
+            <button class="primary" onclick="goToPayment()">Proceed to payment</button>
+          </div>
+        </div>
+        <div style="height:12px"></div>
+        <div class="card">
+          <h4>Seating map key</h4>
+          <div style="color:var(--muted); margin-top:8px;">Click seats to toggle selection. Booked seats are disabled.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PAYMENT PAGE -->
+  <section id="payment" class="card" style="display:none;">
+    <h3 style="margin-top:0;">Payment</h3>
+    <div class="payment">
+      <div class="card payment-card">
+        <div style="font-weight:700">Payment details</div>
+        <div style="margin-top:10px;">
+          <div class="form-row"><input id="card-name" placeholder="Name on card" /></div>
+          <div class="form-row"><input id="card-number" placeholder="Card number" /></div>
+          <div class="form-row"><input id="expiry" placeholder="MM/YY" /><input id="cvv" placeholder="CVV" style="max-width:110px" /></div>
+        </div>
+      </div>
+      <aside style="width:320px;">
+        <div class="card">
+          <h4>Order</h4>
+          <div style="display:flex; justify-content:space-between; margin-top:8px;"><div id="summary-seats">Seats: —</div><div id="summary-total">₹0</div></div>
+          <div style="margin-top:12px;">
+            <button class="primary" onclick="confirmBooking()">Pay now</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- BOOKING CONFIRMATION -->
+  <section id="confirm" class="card" style="display:none;">
+    <div class="confirm">
+      <div class="conf-badge">✓</div>
+      <div>
+        <h3 style="margin:0;">Booking confirmed</h3>
+        <div style="color:var(--muted); margin-top:6px;">Your seats are reserved. A confirmation email will be sent to you.</div>
+        <div style="margin-top:10px;">
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <div class="chip">Order #<span id="order-id">—</span></div>
+            <div class="chip">Seats: <span id="conf-seats">—</span></div>
+            <div class="chip">Total: <span id="conf-total">—</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ADMIN DASHBOARD -->
+  <section id="admin" class="card" style="display:none;">
+    <h3 style="margin-top:0;">Admin dashboard</h3>
+    <div class="admin-grid">
+      <div class="stat">
+        <div style="display:flex; justify-content:space-between;"><div>Total sales</div><div style="font-weight:800">₹0</div></div>
+        <div style="margin-top:8px; color:var(--muted)">Today</div>
+        <div class="bar" style="width:40%"></div>
+      </div>
+      <div class="stat">
+        <div style="display:flex; justify-content:space-between;"><div>Tickets sold</div><div id="admin-sold" style="font-weight:800">0</div></div>
+        <div style="margin-top:8px; color:var(--muted)">This event</div>
+        <div class="bar" style="width:20%"></div>
+      </div>
+      <div class="stat">
+        <div style="display:flex; justify-content:space-between;"><div>Revenue</div><div id="admin-rev" style="font-weight:800">₹0</div></div>
+        <div style="margin-top:8px; color:var(--muted)">Last 7 days</div>
+        <svg width="100%" height="90" viewBox="0 0 300 90" style="margin-top:8px">
+          <polyline fill="none" stroke="white" stroke-opacity="0.12" stroke-width="2" points="0,70 40,50 80,65 120,30 160,45 200,25 240,40 280,20"></polyline>
+        </svg>
+      </div>
+      <div class="stat">
+        <div style="display:flex; justify-content:space-between;"><div>Top section</div><div style="font-weight:800">VIP</div></div>
+        <div style="margin-top:8px; color:var(--muted)">Occupancy</div>
+        <div class="bar" style="width:75%"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="card">This single-file demo includes graphics for each page (home, event details, seat selection, payment, confirmation & admin). Use it as a starter UI — no external libs required.</footer>
+</div>
+
+<script>
+/* --- Seat grid generation and logic --- */
+const ROWS = 8; const COLS = 12;
+const seatsGrid = document.getElementById('seats-grid');
+const pricePer = 1200;
+let selectedSeats = [];
+// Pre-generate some booked seats for demo:
+const booked = new Set(['A1','A2','B6','C7','D4','F10','G3']);
+
+function seatId(r,c){
+  const rowLetter = String.fromCharCode(65 + r);
+  return rowLetter + (c+1);
+}
+
+function renderSeats(){
+  seatsGrid.innerHTML = '';
+  for(let r=0;r<ROWS;r++){
+    for(let c=0;c<COLS;c++){
+      const id = seatId(r,c);
+      const div = document.createElement('div');
+      div.className = 'seat available';
+      if(booked.has(id)){ div.className = 'seat booked'; div.textContent = '—'; div.title = id + ' (booked)'; }
+      else { div.textContent = id; div.title = id + ' (available)'; div.dataset.seat=id; div.onclick = toggleSeat; }
+      seatsGrid.appendChild(div);
+    }
+  }
+  updateSummary();
+}
+
+function toggleSeat(e){
+  const id = e.currentTarget.dataset.seat;
+  if(!id) return;
+  const idx = selectedSeats.indexOf(id);
+  if(idx>-1){
+    selectedSeats.splice(idx,1);
+  } else {
+    selectedSeats.push(id);
+  }
+  // update classes
+  document.querySelectorAll('.seat').forEach(el=>{
+    const s = el.dataset.seat;
+    el.classList.remove('selected');
+    if(s && selectedSeats.includes(s)) el.classList.add('selected');
+  });
+  updateSummary();
+}
+
+function updateSummary(){
+  document.getElementById('selected-count').textContent = selectedSeats.length;
+  document.getElementById('price-per').textContent = '₹' + pricePer.toLocaleString();
+  document.getElementById('total-price').textContent = '₹' + (selectedSeats.length * pricePer).toLocaleString();
+  document.getElementById('summary-seats').textContent = 'Seats: ' + (selectedSeats.length ? selectedSeats.join(', ') : '—');
+  document.getElementById('summary-total').textContent = '₹' + (selectedSeats.length * pricePer).toLocaleString();
+}
+
+function goToPayment(){
+  if(selectedSeats.length===0){ alert('Please select at least one seat.'); return; }
+  document.getElementById('seats').style.display='none';
+  document.getElementById('payment').style.display='block';
+  location.hash = 'payment';
+  document.getElementById('summary-seats').textContent = 'Seats: ' + selectedSeats.join(', ');
+  document.getElementById('summary-total').textContent = '₹' + (selectedSeats.length * pricePer).toLocaleString();
+}
+
+/* --- Payment & confirmation (mock) --- */
+function confirmBooking(){
+  // simple mock validation
+  const name = document.getElementById('card-name').value.trim();
+  if(!name){ alert('Enter name on card (demo).'); return; }
+  // mark seats as booked
+  selectedSeats.forEach(s => booked.add(s));
+  // simple order id
+  const oid = 'EV' + Math.floor(Math.random()*900000 + 100000);
+  document.getElementById('order-id').textContent = oid;
+  document.getElementById('conf-seats').textContent = selectedSeats.join(', ');
+  document.getElementById('conf-total').textContent = '₹' + (selectedSeats.length * pricePer).toLocaleString();
+  // update admin numbers
+  const soldEl = document.getElementById('admin-sold');
+  const revEl = document.getElementById('admin-rev');
+  const prevSold = parseInt(soldEl.textContent || '0',10);
+  const prevRev = parseInt((revEl.textContent || '0').replace(/[^\d]/g,''),10);
+  const newSold = prevSold + selectedSeats.length;
+  const newRev = prevRev + selectedSeats.length * pricePer;
+  soldEl.textContent = newSold;
+  revEl.textContent = '₹' + newRev.toLocaleString();
+  // clear selection
+  selectedSeats = [];
+  renderSeats();
+  document.getElementById('payment').style.display='none';
+  document.getElementById('confirm').style.display='block';
+  document.getElementById('admin').style.display='block';
+  location.hash = 'confirm';
+}
+
+/* init */
+renderSeats();
+/* allow anchors to show sections */
+window.addEventListener('hashchange', ()=>{
+  const h = location.hash.replace('#','');
+  ['home','details','seats','payment','confirm','admin'].forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(id===h) el.style.display = (id==='payment' || id==='confirm' || id==='admin') ? 'block' : el.classList.contains('card') ? 'block' : 'block';
+    else {
+      // keep layout: only panels we intentionally hide will be hidden
+      if(['payment','confirm','admin'].includes(id)) el.style.display = 'none';
+    }
+  });
+});
+</script>
+</body>
+</html>
